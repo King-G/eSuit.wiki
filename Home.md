@@ -21,4 +21,5 @@ The only thing that the mod has to do, is to communicate with an external librar
 
 Those who want to make a mod will receive access to our library and those who are succesful in making such a mod for any game whatsoever will receive a eSuit Alpha Kit. (our current alpha prototype).
 
-If you are interested in this project, please send us an email at contact@esuit.org
+If you're interested in helping us in this project or do you want a eSuit Alpha Kit?
+Do not hesitate to contact us : contact@esuit.org

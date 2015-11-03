@@ -3,6 +3,7 @@
 3. Copy the eSuitLibrary to the Assets folder 'eSuit'.
 
 4. See example below to use the eSuit library in your game.
+
 <pre><code>using UnityEngine;
 using System.Collections;
 

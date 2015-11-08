@@ -1,0 +1,158 @@
+UDK without DLLBind().
+
+<pre><code>class ESuitPawn extends AOCPawn;
+
+var bool connected;
+
+event TakeDamage(int Damage, Controller InstigatedBy, vector HitLocation, vector Momentum, class<DamageType> DamageType, optional TraceHitInfo myHitInfo, optional Actor DamageCauser)
+{
+	local int volts;
+	local int duration;
+	local string command;
+		
+	volts = int((float(Damage) / float(HealthMax)) * 35.0f);
+	duration = 100;
+	command = "hitplace=";
+	command $= "FULLBODY";
+	command $= "&volts=";
+	command $= volts;
+	command $= "&duration=";
+	command $= duration;
+
+	if(Damage > 1)
+	{
+		ExecuteHit(command);
+	}
+	
+	super.TakeDamage(Damage, InstigatedBy, HitLocation, Momentum, DamageType, myHitInfo, DamageCauser);
+}
+
+function ExecuteHit(string cmd)
+{
+	local HttpRequestInterface Request;
+	local String URL;
+	
+	local EScreenLocation HUDloc;
+	HUDLoc = EScreenLocation.ESCREEN_TOPCENTER;
+	
+	if(Controller.IsLocalPlayerController())
+	{
+		AOCBaseHUD(PlayerController(Controller).myHUD).AddHUDMessage(HUDLoc, cmd, 1.0f);
+
+		URL = "http://127.0.0.1:6969/ExecuteHit?";
+		URL $= cmd;
+		Request = class'HttpFactory'.static.CreateRequest();
+		Request.SetURL(URL);
+		Request.SetHeader("Content-Type", "text/plain");
+		Request.SetVerb("GET");
+		Request.SetProcessRequestCompleteDelegate(ESuitHitCallback);
+		Request.ProcessRequest();
+	}
+}
+
+function ESuitHitCallback(HttpRequestInterface OriginalRequest, HttpResponseInterface Response, bool bDidSucceed)
+{
+	local string Payload;
+	local EScreenLocation HUDloc;
+	HUDLoc = EScreenLocation.ESCREEN_TOPCENTER;
+	if (bDidSucceed)
+	{
+		//Do Something here. ex. Print if the hit request got through.
+		Payload = Response.GetContentAsString();
+		if(Payload == "true")
+		{
+			AOCBaseHUD(PlayerController(Controller).myHUD).AddHUDMessage(HUDLoc, "Hit Received!", 1.0f);
+		}
+		else
+		{
+			AOCBaseHUD(PlayerController(Controller).myHUD).AddHUDMessage(HUDLoc, "Hit Not Received...", 1.0f);
+		}
+	}
+}
+
+simulated event PostBeginPlay()
+{
+	SetTimer(1.5f, true, 'ESuitTick' );
+	super.PostBeginPlay();
+}
+
+simulated function ESuitTick()
+{
+	local int volts;
+	local int duration;
+	local string command;
+	
+	if(Controller.IsLocalPlayerController())
+	{
+		CheckESuitStatus();
+		if(connected)
+		{
+			if(PawnState == ESTATE_FROZEN)
+			{
+				ChangePawnState(ESTATE_IDLE);			
+			}
+		}
+		else
+		{
+			ChangePawnState(ESTATE_FROZEN);
+		}
+		
+		if(Health < HealthMax * 0.20f && Health > 0.0f)
+		{
+			volts = int((float(Health) / float(HealthMax)) * 60.0f);
+			duration = 50;
+			if(volts < 1)
+			{
+				volts = 1;
+			}
+			command = "hitplace=";
+			command $= "FULLBODY";
+			command $= "&volts=";
+			command $= volts;
+			command $= "&duration=";
+			command $= duration;
+			
+			ExecuteHit(command);
+		}
+		AOCBaseHUD(PlayerController(controller).myHUD).RemoveHUDMessage();
+	}
+}
+function CheckESuitStatus()
+{
+	local HttpRequestInterface Request;
+	Request = class'HttpFactory'.static.CreateRequest();
+	Request.SetURL("http://127.0.0.1:6969/Connected");
+	Request.SetHeader("Content-Type", "text/plain");
+	Request.SetVerb("GET");
+	Request.SetProcessRequestCompleteDelegate(ESuitStatusCallback);
+	Request.ProcessRequest();
+}
+
+function ESuitStatusCallback(HttpRequestInterface OriginalRequest, HttpResponseInterface Response, bool bDidSucceed)
+{
+	local string Payload;
+	
+	local EScreenLocation HUDloc;
+	HUDLoc = EScreenLocation.ESCREEN_MIDDLE;
+
+	if (bDidSucceed)
+	{
+		//Do Something here.
+		Payload = Response.GetContentAsString();
+
+		if(Payload == "true")
+		{
+			if(connected == false)
+			{
+				AOCBaseHUD(PlayerController(Controller).myHUD).AddHUDMessage(HUDLoc, "eSuit Connected!", 1.0f);
+			}
+			connected = true;
+		}
+		else
+		{
+			AOCBaseHUD(PlayerController(Controller).myHUD).AddHUDMessage(HUDLoc, "eSuit NOT connected! Is eSuit Manager Running?", 1.0f);
+			connected = false;	
+		}
+	}
+}
+</code></pre>

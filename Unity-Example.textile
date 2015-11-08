@@ -1,8 +1,4 @@
-1. Follow the 'General Installation Guide'.
-2. Create a Assets folder called 'eSuit'.
-3. Copy the eSuitLibrary to the Assets folder 'eSuit'.
-
-4. See example below to use the eSuit library in your game.
+See example below to use the eSuit library in your game using Unity.
 
 <pre><code>using UnityEngine;
 using System.Collections;

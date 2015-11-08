@@ -1,3 +1,5 @@
+Simple script for checking the connection status of the eSuit
+
 HTML 
 <pre><code><label>ESuit Connection</label>
 <p><span id='display'></span></p></code></pre>
